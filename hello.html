@@ -1,1 +1,413 @@
-<b>Hi, this is sample text in master branch</b>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>React Foundations</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --ink: #192334;
+      --muted: #68738a;
+      --line: #e8ecf3;
+      --navy: #18233a;
+      --blue: #5b77f6;
+      --paper: #ffffff;
+      --bg: #f7f8fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    button { font: inherit; }
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 232px minmax(0, 1fr);
+    }
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 232px;
+      background: var(--navy);
+      color: #fff;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 8px 25px;
+      font-size: 17px;
+      font-weight: 750;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border: 2px solid #aebaff;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      color: #bfc8ff;
+    }
+    .nav-label {
+      color: #8792aa;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      margin: 12px 12px 8px;
+    }
+    .nav-item {
+      width: 100%;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: #aeb7c9;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 3px;
+    }
+    .nav-item.active { background: #2a3857; color: #fff; }
+    .nav-icon { width: 20px; text-align: center; color: #aebaff; }
+    .progress-card {
+      margin-top: auto;
+      border-radius: 12px;
+      background: #222f49;
+      padding: 16px;
+    }
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 9px;
+    }
+    .progress-track {
+      height: 5px;
+      border-radius: 99px;
+      background: #40506e;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #788cff;
+      border-radius: 99px;
+      transition: width .25s ease;
+    }
+    .main { grid-column: 2; min-width: 0; }
+    .topbar {
+      height: 74px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 38px;
+    }
+    .topbar-title { font-size: 14px; font-weight: 700; }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #edefff;
+      color: #6473c8;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .content {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 34px 42px 48px;
+    }
+    .breadcrumbs {
+      color: #929bad;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+    .breadcrumbs strong { color: #59647a; }
+    .lesson-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 22px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      letter-spacing: -1px;
+    }
+    .subtitle { margin: 0; color: var(--muted); font-size: 15px; }
+    .lesson-count {
+      color: var(--muted);
+      font-size: 13px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 8px 12px;
+    }
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 22px;
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .lesson-card { overflow: hidden; }
+    .step-list { padding: 8px 22px 6px; }
+    .step {
+      display: grid;
+      grid-template-columns: 38px 1fr 26px;
+      align-items: center;
+      min-height: 68px;
+      border-bottom: 1px solid #edf0f5;
+      cursor: pointer;
+    }
+    .step:last-child { border-bottom: 0; }
+    .step-number {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid #dfe4ec;
+      display: grid;
+      place-items: center;
+      color: #7d8798;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .step.active .step-number {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+    .step.completed .step-number {
+      border-color: #69b69a;
+      background: #69b69a;
+      color: #fff;
+    }
+    .step-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .step.active .step-title { color: #4f67d8; }
+    .step-meta { color: #9aa2af; font-size: 12px; }
+    .chevron { color: #abb3c0; font-size: 18px; }
+    .practice { padding: 22px; }
+    .practice h2 { font-size: 17px; margin: 0 0 6px; }
+    .practice-desc {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0 0 16px;
+    }
+    .code {
+      background: #171e2d;
+      color: #d8def0;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+    .code .tag { color: #91a7ff; }
+    .code .attr { color: #e5a9c7; }
+    .code .text { color: #dbe3f8; }
+    .code .value { color: #a9d6a3; }
+    .preview {
+      height: 150px;
+      border: 1px dashed #dfe4ec;
+      border-radius: 10px;
+      margin-top: 14px;
+      display: grid;
+      place-items: center;
+      background: #fbfcfe;
+    }
+    .hello-card {
+      width: 220px;
+      padding: 18px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #e7eaf1;
+      box-shadow: 0 8px 22px rgba(35, 48, 84, .07);
+      text-align: center;
+    }
+    .hello-card span {
+      display: block;
+      color: #8b94a6;
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+    .hello-card strong { font-size: 18px; }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+    .primary {
+      border: 0;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary:hover { background: #4d65df; }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 76px minmax(0, 1fr); }
+      .sidebar { width: 76px; padding: 24px 12px; }
+      .brand { justify-content: center; padding-inline: 0; }
+      .brand-text, .nav-label, .nav-item span:not(.nav-icon), .progress-card { display: none; }
+      .nav-item { justify-content: center; padding: 12px; }
+      .main { grid-column: 2; }
+      .lesson-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .app { display: block; }
+      .sidebar { position: static; width: 100%; height: 64px; flex-direction: row; align-items: center; }
+      .sidebar nav { display: flex; margin-left: auto; }
+      .nav-item { width: 42px; margin: 0 2px; }
+      .main { width: 100%; }
+      .topbar { height: 62px; padding: 0 20px; }
+      .content { padding: 24px 18px 40px; }
+      h1 { font-size: 26px; }
+      .lesson-header { gap: 12px; }
+      .lesson-count { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const lessons = [
+      { title: "What is React?", meta: "3 min read", detail: "Introduction" },
+      { title: "Components", meta: "4 min read", detail: "Building blocks" },
+      { title: "JSX Basics", meta: "6 min read", detail: "Write UI with markup" },
+      { title: "Props", meta: "5 min read", detail: "Share data" },
+      { title: "State", meta: "8 min read", detail: "Add interactivity" },
+      { title: "Events", meta: "5 min read", detail: "Handle actions" }
+    ];
+
+    function App() {
+      const [activeStep, setActiveStep] = React.useState(2);
+      const [completed, setCompleted] = React.useState([0, 1]);
+      const [name] = React.useState("React");
+
+      function completeStep() {
+        setCompleted(prev =>
+          prev.includes(activeStep) ? prev : [...prev, activeStep]
+        );
+        if (activeStep < lessons.length - 1) setActiveStep(activeStep + 1);
+      }
+
+      const progress = Math.round((completed.length / lessons.length) * 100);
+
+      return (
+        <div className="app">
+          <aside className="sidebar">
+            <div className="brand">
+              <div className="brand-mark">R</div>
+              <span className="brand-text">ReactLearn</span>
+            </div>
+            <div className="nav-label">LEARN</div>
+            <nav>
+              <button className="nav-item active"><span className="nav-icon">▦</span><span>Curriculum</span></button>
+              <button className="nav-item"><span className="nav-icon">⌂</span><span>Practice</span></button>
+              <button className="nav-item"><span className="nav-icon">◎</span><span>Resources</span></button>
+            </nav>
+            <div className="progress-card">
+              <div className="progress-row"><span>Course progress</span><strong>{progress}%</strong></div>
+              <div className="progress-track">
+                <div className="progress-fill" style={{ width: progress + "%" }}></div>
+              </div>
+            </div>
+          </aside>
+
+          <main className="main">
+            <header className="topbar">
+              <div className="topbar-title">React Foundations</div>
+              <div className="avatar">JD</div>
+            </header>
+
+            <div className="content">
+              <div className="breadcrumbs">Learn / <strong>React Foundations</strong></div>
+              <div className="lesson-header">
+                <div>
+                  <h1>React Foundations</h1>
+                  <p className="subtitle">Learn the core concepts of React, one step at a time.</p>
+                </div>
+                <div className="lesson-count">{lessons.length} lessons</div>
+              </div>
+
+              <div className="lesson-grid">
+                <section className="card lesson-card">
+                  <div className="step-list">
+                    {lessons.map((lesson, index) => (
+                      <div
+                        key={lesson.title}
+                        className={"step " + (activeStep === index ? "active " : "") + (completed.includes(index) ? "completed" : "")}
+                        onClick={() => setActiveStep(index)}
+                      >
+                        <div className="step-number">{completed.includes(index) ? "✓" : index + 1}</div>
+                        <div>
+                          <div className="step-title">{lesson.title}</div>
+                          <div className="step-meta">{lesson.detail} · {lesson.meta}</div>
+                        </div>
+                        <div className="chevron">›</div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <aside className="card practice">
+                  <h2>{lessons[activeStep].title}</h2>
+                  <p className="practice-desc">Create a component and pass its name as a prop.</p>
+                  <div className="code">
+                    <span className="tag">&lt;Hello</span>{" "}
+                    <span className="attr">name</span>=<span className="value">"{name}"</span>{" "}
+                    <span className="tag">/&gt;</span>
+                    {"\n\n"}
+                    <span className="tag">function</span> Hello(props) {"{"}
+                    {"\n"}  <span className="tag">return</span> (
+                    {"\n"}    <span className="tag">&lt;h1&gt;</span>
+                    <span className="text">Hello, {"{props.name}"}!</span>
+                    <span className="tag">&lt;/h1&gt;</span>
+                    {"\n"}  );
+                    {"\n"}{"}"}
+                  </div>
+                  <div className="preview">
+                    <div className="hello-card">
+                      <span>Live preview</span>
+                      <strong>Hello, {name}!</strong>
+                    </div>
+                  </div>
+                  <div className="actions">
+                    <button className="primary" onClick={completeStep}>
+                      {activeStep === lessons.length - 1 ? "Finish lesson" : "Mark complete"}
+                    </button>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
